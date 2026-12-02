@@ -46,6 +46,9 @@ const pageTitles = {
   actividad: "Práctica",
   resultados: "Resultados",
   perfil: "Mi perfil",
+  logros: "Mis logros",
+  repaso: "Repaso personalizado",
+  historial: "Historial de práctica",
   desafio: "Desafío",
   ranking: "Tabla de posiciones",
   "juego-desempate": "Juego de desempate"

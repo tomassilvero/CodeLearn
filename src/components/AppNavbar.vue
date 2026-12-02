@@ -100,6 +100,33 @@
             >
               Mi perfil
             </RouterLink>
+
+            <RouterLink
+              to="/logros"
+              class="app-navbar__link"
+              exact-active-class="is-active"
+              @click="cerrarMenu"
+            >
+              Mis logros
+            </RouterLink>
+
+            <RouterLink
+              to="/repaso"
+              class="app-navbar__link"
+              exact-active-class="is-active"
+              @click="cerrarMenu"
+            >
+              Repasar mis errores
+            </RouterLink>
+
+            <RouterLink
+              to="/historial"
+              class="app-navbar__link"
+              exact-active-class="is-active"
+              @click="cerrarMenu"
+            >
+              Historial de práctica
+            </RouterLink>
           </nav>
         </Transition>
       </div>

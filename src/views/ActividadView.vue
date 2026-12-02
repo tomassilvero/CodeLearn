@@ -173,6 +173,7 @@ import {
 } from "../services/datos.js"
 
 import { supabase } from "../services/supabase.js"
+import { evaluarLogros } from "../services/logros.js"
 
 const route = useRoute()
 const router = useRouter()
@@ -439,6 +440,24 @@ async function confirmarRespuesta() {
     }
 
     guardarResultado()
+
+    // Evaluar logros únicamente cuando el servidor confirma
+    // que la ejecución completa quedó finalizada.
+    if (data.finalizado) {
+      try {
+        const logrosNuevos = await evaluarLogros()
+
+        if (logrosNuevos.length > 0) {
+          sessionStorage.setItem(
+            "codelearn_logros_nuevos",
+            JSON.stringify(logrosNuevos)
+          )
+        }
+      } catch (errorLogros) {
+        // El fallo al guardar logros no invalida la respuesta de práctica.
+        console.error("No se pudieron evaluar los logros:", errorLogros)
+      }
+    }
   } catch (e) {
     console.error(
       "Error al verificar la respuesta:",

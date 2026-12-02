@@ -1,44 +1,59 @@
-# codelearn
+# CodeLearn
 
-This template should help get you started developing with Vue 3 in Vite.
+Plataforma educativa para aprender JavaScript, HTML y CSS mediante lecciones y actividades prácticas. Incluye autenticación con Supabase, seguimiento del progreso, desafíos, logros y repaso personalizado de respuestas incorrectas.
 
-## Recommended IDE Setup
+## Tecnologías
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+- Vue 3 y Vite
+- Vue Router
+- Supabase Auth, Database, RLS y Edge Functions
+- Capacitor para Android
 
-## Recommended Browser Setup
+## Configuración local
 
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
-
-## Customize configuration
-
-See [Vite Configuration Reference](https://vite.dev/config/).
-
-## Project Setup
+Requisitos: Node.js compatible con el campo `engines` de `package.json`.
 
 ```sh
 npm install
 ```
 
-### Compile and Hot-Reload for Development
+Copiar `.env.example` como `.env` y completar las variables públicas del proyecto Supabase:
+
+```env
+VITE_SUPABASE_URL=https://TU-PROYECTO.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_TU_CLAVE
+```
+
+No incluir claves `service_role` en el frontend ni compartir el archivo `.env`.
+
+## Ejecutar
 
 ```sh
 npm run dev
 ```
 
-### Compile and Minify for Production
+## Compilar
 
 ```sh
 npm run build
 ```
 
-### Lint with [ESLint](https://eslint.org/)
+## Funcionalidades de la etapa extra
 
-```sh
-npm run lint
-```
+- **Perfil:** estadísticas de lecciones finalizadas, respuestas de práctica, porcentaje de aciertos y mejor puntaje de desafío.
+- **Logros:** primera lección, primera unidad, primer curso, ejecución perfecta y finalización de JavaScript, HTML y CSS.
+- **Repaso personalizado:** recupera preguntas cuya respuesta ordinaria más reciente fue incorrecta y que todavía no fueron resueltas correctamente mediante repaso.
+
+## Base de datos
+
+Aplicar las migraciones de `supabase/migrations/` en orden. La etapa extra agrega:
+
+`20261201000000_logros_y_repaso.sql`
+
+Esta migración crea el catálogo y las obtenciones de logros, el historial de respuestas de repaso, sus políticas RLS y las funciones RPC que verifican y registran los resultados.
+
+No se debe modificar la función existente `supabase/functions/verificar-respuesta/index.ts` ni el archivo compartido `supabase/functions/_shared/withSupabase.ts` para implementar estas funciones.
+
+## Android
+
+La configuración de Capacitor se encuentra en `capacitor.config.json`. La compilación web se genera en `dist` y luego puede sincronizarse con Android mediante Capacitor.

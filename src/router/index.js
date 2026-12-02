@@ -14,6 +14,9 @@ import AccesoView from "../views/AccesoView.vue"
 import IniciarSesionView from "../views/IniciarSesionView.vue"
 import RegistroView from "../views/RegistroView.vue"
 import PerfilView from "../views/PerfilView.vue"
+import LogrosView from "../views/LogrosView.vue"
+import RepasoView from "../views/RepasoView.vue"
+import HistorialView from "../views/HistorialView.vue"
 import RecuperarContrasenaView from "../views/RecuperarContrasenaView.vue"
 import DesafioView from "../views/DesafioView.vue"
 import RankingView from "../views/RankingView.vue"
@@ -53,6 +56,21 @@ const router = createRouter({
       path: "/perfil",
       name: "perfil",
       component: PerfilView
+    },
+    {
+      path: "/logros",
+      name: "logros",
+      component: LogrosView
+    },
+    {
+      path: "/repaso",
+      name: "repaso",
+      component: RepasoView
+    },
+    {
+      path: "/historial",
+      name: "historial",
+      component: HistorialView
     },
     {
       path: "/cursos",

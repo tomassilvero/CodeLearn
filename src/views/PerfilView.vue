@@ -1,109 +1,115 @@
-
 <template>
-  <main class="perfil">
-    <section class="perfil__tarjeta">
-      <h1>Mi perfil</h1>
+  <main class="profile-page">
+    <section class="profile-panel">
+      <header class="profile-heading">
+        <div>
+          <span class="eyebrow">CUENTA Y APRENDIZAJE</span>
+          <h1>Mi perfil</h1>
+          <p>Consultá tu progreso y administrá tu cuenta de CodeLearn.</p>
+        </div>
+        <span class="account-tag">{{ esInvitado ? "Invitado" : "Cuenta registrada" }}</span>
+      </header>
 
-      <p class="perfil__descripcion">
-        Administrá tu cuenta de CodeLearn.
-      </p>
-
-      <div v-if="cargando" class="perfil__estado">
-        Cargando perfil...
-      </div>
+      <div v-if="cargando" class="state-message">Cargando perfil...</div>
 
       <template v-else-if="usuario">
-        <div class="perfil__dato">
-          <span class="perfil__etiqueta">Alias</span>
+        <section class="profile-identity">
+          <span class="identity-label">ALIAS</span>
           <strong>{{ alias || "Sin alias" }}</strong>
-        </div>
-
-        <div class="perfil__dato">
-          <span class="perfil__etiqueta">Tipo de cuenta</span>
-          <strong>
-            {{ esInvitado ? "Invitado" : "Cuenta registrada" }}
-          </strong>
-        </div>
-
-        <section class="perfil__progreso">
-          <h2>Mi progreso</h2>
-
-          <div v-if="cargandoProgreso" class="perfil__estado">
-            Cargando progreso...
-          </div>
-
-          <template v-else>
-            <div class="perfil__dato">
-              <span class="perfil__etiqueta">
-                Lecciones completadas
-              </span>
-              <strong>
-                {{ progreso.leccionesCompletadas }} de
-                {{ progreso.totalLecciones }}
-              </strong>
-            </div>
-
-            <div
-              class="perfil__barra"
-              role="progressbar"
-              :aria-valuenow="progreso.porcentaje"
-              aria-valuemin="0"
-              aria-valuemax="100"
-              :aria-label="`Progreso de lecciones: ${progreso.porcentaje}%`"
-            >
-              <div
-                class="perfil__barra-valor"
-                :style="{ width: `${progreso.porcentaje}%` }"
-              ></div>
-            </div>
-
-            <p class="perfil__porcentaje">
-              {{ progreso.porcentaje }}% de las lecciones completadas
-            </p>
-
-            <div class="perfil__dato">
-              <span class="perfil__etiqueta">
-                Intentos realizados
-              </span>
-              <strong>{{ progreso.totalIntentos }}</strong>
-            </div>
-
-            <div v-if="progreso.ultimoIntento" class="perfil__ultimo">
-              <h3>Último intento</h3>
-
-              <p>
-                <strong>Lección:</strong>
-                {{ progreso.ultimoIntento.tituloLeccion }}
-              </p>
-
-              <p>
-                <strong>Resultado:</strong>
-                {{ progreso.ultimoIntento.porcentaje ?? 0 }}%
-              </p>
-
-              <p>
-                <strong>Estado:</strong>
-                {{ estadoIntento(progreso.ultimoIntento) }}
-              </p>
-            </div>
-
-            <p v-else class="perfil__descripcion">
-              Todavía no realizaste ninguna actividad.
-            </p>
-          </template>
-
-          <p v-if="errorProgreso" class="perfil__error">
-            {{ errorProgreso }}
-          </p>
         </section>
 
-        <div v-if="esInvitado" class="perfil__conversion">
+        <section class="progress-section">
+          <div class="section-title-row">
+            <div>
+              <span class="eyebrow">RESUMEN</span>
+              <h2>Mi progreso</h2>
+            </div>
+            <button class="text-button" type="button" @click="cargarProgreso(usuario.id)">
+              Actualizar
+            </button>
+          </div>
+
+          <div v-if="cargandoProgreso" class="state-message">Cargando estadísticas...</div>
+          <template v-else>
+            <div class="lesson-progress">
+              <div class="stat-line">
+                <span>Lecciones completadas</span>
+                <strong>{{ progreso.leccionesCompletadas }} / {{ progreso.totalLecciones }}</strong>
+              </div>
+              <div class="progress-track">
+                <div class="progress-value" :style="{ width: `${progreso.porcentaje}%` }"></div>
+              </div>
+              <span class="progress-caption">{{ progreso.porcentaje }} % del contenido completado</span>
+            </div>
+
+            <div class="stats-grid">
+              <article class="stat-card">
+                <span class="stat-card__number">{{ progreso.totalRespuestas }}</span>
+                <span class="stat-card__label">Respuestas de práctica</span>
+              </article>
+              <article class="stat-card stat-card--positive">
+                <span class="stat-card__number">{{ progreso.correctas }}</span>
+                <span class="stat-card__label">Correctas</span>
+              </article>
+              <article class="stat-card stat-card--negative">
+                <span class="stat-card__number">{{ progreso.incorrectas }}</span>
+                <span class="stat-card__label">Incorrectas</span>
+              </article>
+              <article class="stat-card">
+                <span class="stat-card__number">{{ progreso.porcentajeRespuestas }} %</span>
+                <span class="stat-card__label">Porcentaje de aciertos</span>
+              </article>
+              <article class="stat-card">
+                <span class="stat-card__number">{{ progreso.totalIntentos }}</span>
+                <span class="stat-card__label">Intentos realizados</span>
+              </article>
+              <article class="stat-card">
+                <span class="stat-card__number">
+                  {{ progreso.mejorPuntaje === null ? "—" : progreso.mejorPuntaje }}
+                </span>
+                <span class="stat-card__label">Mejor puntaje de desafío</span>
+              </article>
+            </div>
+            <p v-if="progreso.totalRespuestas === 0" class="muted-message">
+              Sin actividad todavía.
+            </p>
+            <p v-if="progreso.mejorPuntaje === null" class="muted-message">
+              Sin participación en desafíos.
+            </p>
+
+            <div v-if="progreso.ultimoIntento" class="last-attempt">
+              <h3>Último intento</h3>
+              <p><strong>Lección:</strong> {{ progreso.ultimoIntento.tituloLeccion }}</p>
+              <p><strong>Resultado:</strong> {{ progreso.ultimoIntento.porcentaje ?? 0 }} %</p>
+              <p><strong>Estado:</strong> {{ estadoIntento(progreso.ultimoIntento) }}</p>
+            </div>
+          </template>
+          <p v-if="errorProgreso" class="error-message">{{ errorProgreso }}</p>
+        </section>
+
+        <section class="quick-links">
+          <span class="eyebrow">SECCIONES</span>
+          <RouterLink to="/cursos" class="quick-link">
+            <span><strong>Mis cursos</strong><small>Continuá aprendiendo</small></span>
+            <span aria-hidden="true">→</span>
+          </RouterLink>
+          <RouterLink to="/logros" class="quick-link">
+            <span><strong>Mis logros</strong><small>Consultá tus reconocimientos</small></span>
+            <span aria-hidden="true">→</span>
+          </RouterLink>
+          <RouterLink to="/repaso" class="quick-link">
+            <span><strong>Repasar mis errores</strong><small>Volvé a practicar las preguntas pendientes</small></span>
+            <span aria-hidden="true">→</span>
+          </RouterLink>
+          <RouterLink to="/historial" class="quick-link">
+            <span><strong>Historial de práctica</strong><small>Consultá todas tus ejecuciones anteriores</small></span>
+            <span aria-hidden="true">→</span>
+          </RouterLink>
+        </section>
+
+        <section v-if="esInvitado" class="conversion-section">
           <h2>Guardá tu cuenta</h2>
-
-          <p>
-            Creá una cuenta permanente para poder volver a iniciar sesión.
-          </p>
-
+          <p>Creá una cuenta permanente para poder volver a iniciar sesión.</p>
           <form @submit.prevent="convertirCuenta">
             <label for="alias">Alias</label>
             <input
@@ -116,7 +122,6 @@
               autocomplete="nickname"
               placeholder="Tu alias"
             />
-
             <label for="email">Correo electrónico</label>
             <input
               id="email"
@@ -126,7 +131,6 @@
               autocomplete="email"
               placeholder="tu@correo.com"
             />
-
             <label for="password">Contraseña</label>
             <input
               id="password"
@@ -137,57 +141,31 @@
               autocomplete="new-password"
               placeholder="Creá una contraseña"
             />
-
-            <button
-              class="perfil__boton perfil__boton--principal"
-              type="submit"
-              :disabled="guardando"
-            >
+            <button class="primary-button" type="submit" :disabled="guardando">
               {{ guardando ? "Guardando..." : "Crear cuenta permanente" }}
             </button>
           </form>
-        </div>
-
-        <p v-else class="perfil__mensaje">
-          Tu cuenta ya está registrada.
-        </p>
+        </section>
+        <p v-else class="muted-message">Tu cuenta ya está registrada.</p>
       </template>
 
-      <p v-if="mensaje" class="perfil__mensaje">
-        {{ mensaje }}
-      </p>
+      <p v-if="mensaje" class="success-message">{{ mensaje }}</p>
+      <p v-if="error" class="error-message">{{ error }}</p>
 
-      <p v-if="error" class="perfil__error">
-        {{ error }}
-      </p>
-
-      <button
-        class="perfil__boton"
-        type="button"
-        @click="volver"
-      >
-        Volver al inicio
-      </button>
-
-      <button
-        class="perfil__boton"
-        type="button"
-        :disabled="cerrandoSesion"
-        @click="salirDeLaCuenta"
-      >
-        {{ cerrandoSesion ? "Cerrando sesión..." : "Cerrar sesión" }}
-      </button>
+      <div class="profile-actions">
+        <button class="secondary-button" type="button" @click="volver">Volver al inicio</button>
+        <button class="secondary-button" type="button" :disabled="cerrandoSesion" @click="salirDeLaCuenta">
+          {{ cerrandoSesion ? "Cerrando sesión..." : "Cerrar sesión" }}
+        </button>
+      </div>
     </section>
   </main>
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from "vue"
+import { onMounted, reactive, ref } from "vue"
 import { useRouter } from "vue-router"
-import {
-  convertirInvitado,
-  cerrarSesion
-} from "../services/auth.js"
+import { convertirInvitado, cerrarSesion } from "../services/auth.js"
 import { supabase } from "../services/supabase.js"
 
 const router = useRouter()
@@ -208,6 +186,11 @@ const progreso = ref({
   leccionesCompletadas: 0,
   porcentaje: 0,
   totalIntentos: 0,
+  totalRespuestas: 0,
+  correctas: 0,
+  incorrectas: 0,
+  porcentajeRespuestas: 0,
+  mejorPuntaje: null,
   ultimoIntento: null
 })
 
@@ -222,74 +205,81 @@ async function cargarProgreso(usuarioId) {
   errorProgreso.value = ""
 
   try {
-    const { data: lecciones, error: errorLecciones } =
-      await supabase
-        .from("lecciones")
-        .select("id, titulo")
+    const [leccionesResultado, intentosResultado, rankingResultado] =
+      await Promise.all([
+        supabase.from("lecciones").select("id, titulo"),
+        supabase
+          .from("intentos_leccion")
+          .select("id, leccion_id, creado_en, porcentaje, aprobado, finalizado")
+          .eq("usuario_id", usuarioId)
+          .order("creado_en", { ascending: false }),
+        supabase
+          .from("desafio_ranking")
+          .select("puntaje, tiempo_segundos")
+          .eq("usuario_id", usuarioId)
+          .order("puntaje", { ascending: false })
+          .order("tiempo_segundos", { ascending: true })
+          .limit(1)
+          .maybeSingle()
+      ])
 
-    if (errorLecciones) throw errorLecciones
+    if (leccionesResultado.error) throw leccionesResultado.error
+    if (intentosResultado.error) throw intentosResultado.error
+    if (rankingResultado.error) throw rankingResultado.error
 
-    const { data: intentos, error: errorIntentos } =
-      await supabase
-        .from("intentos_leccion")
-        .select(`
-          id,
-          leccion_id,
-          creado_en,
-          porcentaje,
-          aprobado,
-          finalizado
-        `)
-        .eq("usuario_id", usuarioId)
-        .order("creado_en", { ascending: false })
+    const listaLecciones = leccionesResultado.data || []
+    const listaIntentos = intentosResultado.data || []
+    const idsIntentos = listaIntentos.map(intento => intento.id)
 
-    if (errorIntentos) throw errorIntentos
+    let respuestas = []
 
-    const listaLecciones = lecciones || []
-    const listaIntentos = intentos || []
+    if (idsIntentos.length) {
+      const { data, error: errorRespuestas } = await supabase
+        .from("respuestas_intento")
+        .select("id, intento_id, pregunta_id, correcta, creado_en")
+        .in("intento_id", idsIntentos)
 
-    const idsLecciones = new Set(
-      listaLecciones.map(leccion => leccion.id)
-    )
+      if (errorRespuestas) throw errorRespuestas
+      respuestas = data || []
+    }
 
-    const leccionesTerminadas = new Set(
+    const idsLeccionesCompletadas = new Set(
       listaIntentos
-        .filter(intento =>
-          intento.finalizado &&
-          idsLecciones.has(intento.leccion_id)
-        )
+        .filter(intento => intento.finalizado)
         .map(intento => intento.leccion_id)
     )
 
+    const correctas = respuestas.filter(respuesta => respuesta.correcta).length
+    const totalRespuestas = respuestas.length
+    const leccionesCompletadas = idsLeccionesCompletadas.size
     const totalLecciones = listaLecciones.length
-    const leccionesCompletadas = leccionesTerminadas.size
-
-    const porcentaje = totalLecciones > 0
-      ? Math.round(
-          (leccionesCompletadas / totalLecciones) * 100
-        )
-      : 0
-
     const ultimo = listaIntentos[0]
 
     progreso.value = {
       totalLecciones,
       leccionesCompletadas,
-      porcentaje,
+      porcentaje: totalLecciones
+        ? Math.round((leccionesCompletadas / totalLecciones) * 100)
+        : 0,
       totalIntentos: listaIntentos.length,
+      totalRespuestas,
+      correctas,
+      incorrectas: totalRespuestas - correctas,
+      porcentajeRespuestas: totalRespuestas
+        ? Math.round((correctas / totalRespuestas) * 100)
+        : 0,
+      mejorPuntaje: rankingResultado.data?.puntaje ?? null,
       ultimoIntento: ultimo
         ? {
             ...ultimo,
-            tituloLeccion:
-              listaLecciones.find(
-                leccion => leccion.id === ultimo.leccion_id
-              )?.titulo || "Lección no disponible"
+            tituloLeccion: listaLecciones.find(
+              leccion => leccion.id === ultimo.leccion_id
+            )?.titulo || "Lección no disponible"
           }
         : null
     }
   } catch (e) {
-    errorProgreso.value =
-      e.message || "No se pudo cargar el progreso."
+    errorProgreso.value = e.message || "No se pudo cargar el progreso."
   } finally {
     cargandoProgreso.value = false
   }
@@ -307,9 +297,7 @@ async function cargarPerfil() {
   error.value = ""
 
   try {
-    const { data, error: errorUsuario } =
-      await supabase.auth.getUser()
-
+    const { data, error: errorUsuario } = await supabase.auth.getUser()
     if (errorUsuario) throw errorUsuario
 
     const usuarioActual = data.user
@@ -330,11 +318,8 @@ async function cargarPerfil() {
 
     if (errorPerfil) throw errorPerfil
 
-    alias.value =
-      perfil?.alias || usuarioActual.user_metadata?.alias || ""
-
+    alias.value = perfil?.alias || usuarioActual.user_metadata?.alias || ""
     formulario.alias = alias.value
-
     await cargarProgreso(usuarioActual.id)
   } catch (e) {
     error.value = e.message || "No se pudo cargar el perfil."
@@ -356,15 +341,11 @@ async function convertirCuenta() {
     )
 
     formulario.password = ""
-
     await cargarPerfil()
 
-    if (esInvitado.value) {
-      mensaje.value =
-        "Revisá tu correo si Supabase te pidió confirmar la dirección."
-    } else {
-      mensaje.value = "¡Tu cuenta permanente está creada!"
-    }
+    mensaje.value = esInvitado.value
+      ? "Revisá tu correo si Supabase te pidió confirmar la dirección."
+      : "Tu cuenta permanente está creada."
   } catch (e) {
     error.value = e.message || "No se pudo convertir la cuenta."
   } finally {
@@ -397,164 +378,324 @@ onMounted(cargarPerfil)
 </script>
 
 <style scoped>
-.perfil {
-  min-height: 80vh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 32px 16px;
+.profile-page {
+  width: min(980px, 100%);
+  margin: 0 auto;
+  padding: 38px clamp(16px, 4vw, 44px) 70px;
 }
 
-.perfil__tarjeta {
-  width: 100%;
-  max-width: 480px;
-  padding: 32px;
-  border: 1px solid rgba(57, 255, 20, 0.2);
+.profile-panel {
+  padding: clamp(20px, 4vw, 36px);
+  border: 1px solid var(--color-border);
   border-radius: 20px;
-  background: #101010;
-  color: #ffffff;
+  background: linear-gradient(145deg, rgba(17, 34, 53, 0.96), rgba(10, 23, 37, 0.96));
+  box-shadow: var(--shadow-soft);
 }
 
-.perfil h1 {
-  margin: 0 0 8px;
-  font-size: 28px;
-}
-
-.perfil__descripcion,
-.perfil__conversion p {
-  color: #b5b5b5;
-  line-height: 1.5;
-}
-
-.perfil__dato {
+.profile-heading,
+.section-title-row,
+.stat-line,
+.profile-actions {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.eyebrow {
+  color: var(--color-accent);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.profile-heading h1 {
+  margin: 8px 0;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: clamp(2rem, 5vw, 2.7rem);
+}
+
+.profile-heading p,
+.conversion-section > p {
+  margin: 0;
+  color: var(--color-muted);
+  line-height: 1.6;
+}
+
+.account-tag {
+  flex: 0 0 auto;
+  padding: 7px 11px;
+  border: 1px solid var(--color-border);
+  border-radius: 99px;
+  color: var(--color-accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.profile-identity {
+  display: grid;
   gap: 6px;
-  padding: 14px 0;
-  border-bottom: 1px solid #292929;
+  margin-top: 26px;
+  padding: 17px 0;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
 }
 
-.perfil__etiqueta {
-  color: #a0a0a0;
-  font-size: 13px;
+.identity-label {
+  color: var(--color-muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 1.1px;
 }
 
-.perfil__progreso {
-  margin-top: 28px;
-  padding-top: 8px;
+.profile-identity strong {
+  font-size: 1.1rem;
 }
 
-.perfil__progreso h2,
-.perfil__conversion h2 {
-  font-size: 20px;
+.progress-section,
+.quick-links,
+.conversion-section {
+  margin-top: 32px;
 }
 
-.perfil__barra {
-  width: 100%;
-  height: 12px;
-  margin-top: 18px;
+.section-title-row h2,
+.conversion-section h2 {
+  margin: 5px 0 0;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 1.4rem;
+}
+
+.text-button {
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.lesson-progress {
+  margin-top: 22px;
+  padding: 18px;
+  border: 1px solid var(--color-border);
+  border-radius: 13px;
+  background: rgba(7, 17, 29, 0.52);
+}
+
+.stat-line {
+  color: var(--color-muted);
+  font-size: 0.84rem;
+}
+
+.stat-line strong {
+  color: var(--color-text);
+}
+
+.progress-track {
+  height: 9px;
+  margin: 13px 0 8px;
   overflow: hidden;
   border-radius: 20px;
-  background: #292929;
+  background: #07111d;
 }
 
-.perfil__barra-valor {
+.progress-value {
   height: 100%;
-  border-radius: 20px;
-  background: #39ff14;
-  transition: width 0.3s ease;
+  border-radius: inherit;
+  background: var(--color-accent-strong);
+  transition: width 250ms ease;
 }
 
-.perfil__porcentaje {
-  color: #39ff14;
-  font-size: 14px;
+.progress-caption,
+.stat-card__label {
+  color: var(--color-muted);
+  font-size: 0.74rem;
 }
 
-.perfil__ultimo {
-  margin-top: 22px;
-  padding: 16px;
-  border: 1px solid #292929;
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 11px;
+  margin-top: 13px;
+}
+
+.stat-card {
+  display: grid;
+  gap: 5px;
+  min-height: 92px;
+  align-content: center;
+  padding: 14px;
+  border: 1px solid var(--color-border);
   border-radius: 12px;
-  overflow-wrap: anywhere;
+  background: var(--color-surface);
 }
 
-.perfil__ultimo h3 {
-  margin-top: 0;
-  font-size: 16px;
+.stat-card__number {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 1.45rem;
+  font-weight: 700;
 }
 
-.perfil__ultimo p {
-  color: #d0d0d0;
-  line-height: 1.5;
+.stat-card--positive .stat-card__number {
+  color: var(--color-accent);
 }
 
-.perfil__estado {
-  color: #b5b5b5;
-  padding: 14px 0;
+.stat-card--negative .stat-card__number {
+  color: #e88f8f;
 }
 
-.perfil__conversion {
-  margin-top: 24px;
+.muted-message,
+.state-message {
+  color: var(--color-muted);
+  font-size: 0.84rem;
+  line-height: 1.6;
 }
 
-.perfil form {
+.last-attempt {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+}
+
+.last-attempt h3 {
+  margin: 0 0 10px;
+  font-size: 0.95rem;
+}
+
+.last-attempt p {
+  margin: 6px 0;
+  color: var(--color-muted);
+  font-size: 0.83rem;
+}
+
+.last-attempt strong {
+  color: var(--color-text);
+}
+
+.quick-links {
+  display: grid;
+  gap: 8px;
+}
+
+.quick-link {
   display: flex;
-  flex-direction: column;
-  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 11px;
+  background: var(--color-surface);
+  text-decoration: none;
+  transition: border-color 160ms ease, background 160ms ease;
 }
 
-.perfil label {
-  margin-top: 8px;
-  font-size: 14px;
+.quick-link:hover {
+  border-color: rgba(140, 230, 172, 0.45);
+  background: var(--color-surface-raised);
 }
 
-.perfil input {
+.quick-link span:first-child {
+  display: grid;
+  gap: 4px;
+}
+
+.quick-link strong {
+  font-size: 0.88rem;
+}
+
+.quick-link small {
+  color: var(--color-muted);
+  font-size: 0.75rem;
+}
+
+.quick-link span:last-child {
+  color: var(--color-accent);
+  font-size: 1.2rem;
+}
+
+.conversion-section {
+  padding-top: 24px;
+  border-top: 1px solid var(--color-border);
+}
+
+.conversion-section form {
+  display: grid;
+  gap: 9px;
+  margin-top: 17px;
+}
+
+.conversion-section label {
+  margin-top: 6px;
+  color: var(--color-muted);
+  font-size: 0.8rem;
+}
+
+.conversion-section input {
   width: 100%;
-  box-sizing: border-box;
-  padding: 12px;
-  border: 1px solid #333333;
+  padding: 12px 13px;
+  border: 1px solid var(--color-border);
   border-radius: 9px;
-  background: #191919;
-  color: #ffffff;
-  font: inherit;
+  background: #07111d;
+  color: var(--color-text);
 }
 
-.perfil input:focus {
-  outline: 1px solid #39ff14;
-  border-color: #39ff14;
+.primary-button,
+.secondary-button {
+  padding: 12px 15px;
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  font-size: 0.84rem;
+  font-weight: 700;
 }
 
-.perfil__boton {
-  width: 100%;
-  margin-top: 14px;
-  padding: 13px 16px;
-  border: 1px solid #333333;
-  border-radius: 10px;
-  background: #191919;
-  color: #ffffff;
-  font-size: 15px;
-  cursor: pointer;
+.primary-button {
+  margin-top: 8px;
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: #092016;
 }
 
-.perfil__boton--principal {
-  background: #39ff14;
-  border-color: #39ff14;
-  color: #080808;
-  font-weight: bold;
+.secondary-button {
+  background: var(--color-surface);
+  color: var(--color-text);
 }
 
-.perfil__boton:disabled {
-  opacity: 0.6;
+.primary-button:disabled,
+.secondary-button:disabled {
   cursor: not-allowed;
+  opacity: 0.55;
 }
 
-.perfil__mensaje {
-  color: #39ff14;
+.profile-actions {
+  margin-top: 30px;
+}
+
+.success-message {
+  color: var(--color-accent);
+}
+
+.error-message {
+  color: #f19a9a;
   overflow-wrap: anywhere;
 }
 
-.perfil__error {
-  color: #ff6b6b;
-  overflow-wrap: anywhere;
+@media (max-width: 680px) {
+  .profile-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .profile-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
 }
 </style>

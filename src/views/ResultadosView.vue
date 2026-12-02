@@ -8,7 +8,7 @@
 
     <section v-else-if="error" class="estado-pagina">
       <h1>No se pudieron cargar los resultados</h1>
-      <p>Ocurrió un problema al recuperar tu intento. Volvé a intentarlo.</p>
+      <p>OcurriÃ³ un problema al recuperar tu intento. VolvÃ© a intentarlo.</p>
 
       <button class="principal" @click="cargarResultados">
         Reintentar
@@ -17,7 +17,7 @@
 
     <section v-else-if="!leccionId" class="estado-pagina">
       <h1>No hay resultados para mostrar</h1>
-      <p>Completá una actividad para consultar tus resultados.</p>
+      <p>CompletÃ¡ una actividad para consultar tus resultados.</p>
 
       <button class="principal" @click="volverACursos">
         Volver a cursos
@@ -25,7 +25,7 @@
     </section>
 
     <section v-else class="resultado">
-      <span class="etiqueta">RESULTADOS DE LA LECCIÓN</span>
+      <span class="etiqueta">RESULTADOS DE LA LECCIÃ“N</span>
 
       <div
         class="icono"
@@ -35,16 +35,16 @@
           incompleta: !completa
         }"
       >
-        {{ aprobado ? '✓' : completa ? '✕' : '…' }}
+        {{ aprobado ? 'âœ“' : completa ? 'âœ•' : 'â€¦' }}
       </div>
 
       <h1>
         {{
           aprobado
-            ? '¡Lección aprobada!'
+            ? 'Â¡LecciÃ³n aprobada!'
             : completa
-              ? 'Lección no aprobada'
-              : 'Lección incompleta'
+              ? 'LecciÃ³n no aprobada'
+              : 'LecciÃ³n incompleta'
         }}
       </h1>
 
@@ -86,11 +86,11 @@
       </div>
 
       <div class="regla">
-        <strong>¿Cómo se aprueba?</strong>
+        <strong>Â¿CÃ³mo se aprueba?</strong>
 
         <p>
-          Necesitás responder correctamente al menos 2 de cada 3 actividades
-          para aprobar la lección.
+          NecesitÃ¡s responder correctamente al menos 2 de cada 3 actividades
+          para aprobar la lecciÃ³n.
         </p>
       </div>
 
@@ -124,6 +124,8 @@ import {
   obtenerUltimoIntento
 } from '../services/datos'
 
+import { evaluarLogros } from '../services/logros'
+
 const router = useRouter()
 
 const leccion = ref(null)
@@ -139,7 +141,7 @@ const error = ref(false)
 const leccionId = ref(null)
 
 // =====================================
-// RESULTADOS VÁLIDOS
+// RESULTADOS VÃLIDOS
 // =====================================
 
 const resultadosValidos = computed(() => {
@@ -153,7 +155,7 @@ const resultadosValidos = computed(() => {
 })
 
 // =====================================
-// ESTADÍSTICAS
+// ESTADÃSTICAS
 // =====================================
 
 const total = computed(() => actividades.value.length)
@@ -200,14 +202,14 @@ const aprobado = computed(() => {
 
 const mensaje = computed(() => {
   if (!completa.value) {
-    return 'Todavía no respondiste todas las actividades. Podés continuar para completar la lección.'
+    return 'TodavÃa no respondiste todas las actividades. PodÃ©s continuar para completar la lecciÃ³n.'
   }
 
   if (aprobado.value) {
-    return '¡Buen trabajo! Alcanzaste el puntaje necesario para aprobar esta lección.'
+    return 'Â¡Buen trabajo! Alcanzaste el puntaje necesario para aprobar esta lecciÃ³n.'
   }
 
-  return 'Todavía no alcanzaste el puntaje necesario. Podés volver a intentarlo para mejorar tu resultado.'
+  return 'TodavÃa no alcanzaste el puntaje necesario. PodÃ©s volver a intentarlo para mejorar tu resultado.'
 })
 
 // =====================================
@@ -240,6 +242,18 @@ async function cargarDatosDeNavegacion(leccionResultado) {
 }
 
 // =====================================
+// EVALUAR NUEVOS LOGROS
+// =====================================
+
+async function comprobarNuevosLogros() {
+  try {
+    await evaluarLogros()
+  } catch (e) {
+    console.error('No se pudieron evaluar los logros:', e)
+  }
+}
+
+// =====================================
 // CARGAR RESULTADOS
 // =====================================
 
@@ -259,7 +273,7 @@ async function cargarResultados() {
   try {
     let intento = null
 
-    // Primero buscamos el intento que acaba de finalizar.
+    // Recuperar el intento que acaba de finalizar.
     const ultimoIntentoGuardado = sessionStorage.getItem(
       'codelearn_ultimo_intento'
     )
@@ -291,7 +305,7 @@ async function cargarResultados() {
     }
 
     // Si no encontramos el intento reciente,
-    // consultamos el último del usuario.
+    // consultar el Ãºltimo del usuario.
     if (!intento) {
       intento = await obtenerUltimoIntento()
     }
@@ -314,8 +328,10 @@ async function cargarResultados() {
         intento.leccion_id
       )) || []
 
-    // Recuperar la unidad y el curso correspondientes.
     await cargarDatosDeNavegacion(leccion.value)
+
+    // Evaluar logros despuÃ©s de recuperar el intento.
+    await comprobarNuevosLogros()
 
   } catch (e) {
     console.error(
@@ -369,10 +385,11 @@ function volverACursos() {
 }
 
 // =====================================
-// INICIO
+// INICIO Y LIMPIEZA
 // =====================================
 
 onMounted(cargarResultados)
+
 </script>
 
 <style scoped>
@@ -650,3 +667,4 @@ h1 {
   }
 }
 </style>
+
